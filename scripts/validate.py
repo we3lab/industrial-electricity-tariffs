@@ -29,14 +29,14 @@ def check_continuity(df, charge_type):
             (df["month_start"] <= month_start)
             & (df["month_end"] >= month_start)
             & (df["weekday_start"] <= day_start)
-            & (df["month_end"] >= day_start)
+            & (df["weekday_end"] >= day_start)
             & (df["hour_start"] <= hour_start)
-            & (df["hour_end"] >= hour_start)
+            & (df["hour_end"] > hour_start)
         ]
-        if len(df.columns) == 0:
+        if row.empty:
             return False
 
-        hour_start = row[0, "hour_end"]
+        hour_start = int(row["hour_end"].max())
 
         if hour_start == 24:
             hour_start = 0
