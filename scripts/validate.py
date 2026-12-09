@@ -29,14 +29,14 @@ def check_continuity(df, charge_type):
             (df["month_start"] <= month_start)
             & (df["month_end"] >= month_start)
             & (df["weekday_start"] <= day_start)
-            & (df["month_end"] >= day_start)
+            & (df["weekday_end"] >= day_start)
             & (df["hour_start"] <= hour_start)
-            & (df["hour_end"] >= hour_start)
+            & (df["hour_end"] > hour_start)
         ]
-        if len(df.columns) == 0:
+        if row.empty:
             return False
 
-        hour_start = row[0, "hour_end"]
+        hour_start = int(row["hour_end"].max())
 
         if hour_start == 24:
             hour_start = 0
@@ -91,7 +91,7 @@ def validate_tariff(tariff_df, tariff_id, max_charges=MAX_CHARGES):
                         raise ValueError("utility must be 'gas' or 'electric'")
                 except AssertionError:
                     raise ValueError(
-                        f"{charge_type} charge of ${slice['charge (metric)'].max()} for tariff is above"
+                        f"{charge_type} charge of ${slice['charge (imperial)'].max()} for tariff is above"
                         f" the expected max of ${max_charges[utility + '_' + charge_type]}"
                     )
         # Check units (i.e. demand is in kW and energy in kWh)
@@ -234,9 +234,7 @@ def validate_tariffs(
             reject_tariffs.append(tariff_id)
             reject_messages.append(validation_result[1])
 
-    print(
-        f"Number of tariffs after validation: {len(metadata_df) - len(reject_tariffs)}"
-    )
+    print(f"Number of tariffs after validation: {len(metadata_df)}")
 
     # save reject_tariffs list in data/validated folder with suffix
     pd.DataFrame({"tariff_id": reject_tariffs, "reason": reject_messages}).to_csv(
