@@ -91,7 +91,7 @@ def validate_tariff(tariff_df, tariff_id, max_charges=MAX_CHARGES):
                         raise ValueError("utility must be 'gas' or 'electric'")
                 except AssertionError:
                     raise ValueError(
-                        f"{charge_type} charge of ${slice['charge (metric)'].max()} for tariff is above"
+                        f"{charge_type} charge of ${slice['charge (imperial)'].max()} for tariff is above"
                         f" the expected max of ${max_charges[utility + '_' + charge_type]}"
                     )
         # Check units (i.e. demand is in kW and energy in kWh)
@@ -234,9 +234,7 @@ def validate_tariffs(
             reject_tariffs.append(tariff_id)
             reject_messages.append(validation_result[1])
 
-    print(
-        f"Number of tariffs after validation: {len(metadata_df) - len(reject_tariffs)}"
-    )
+    print(f"Number of tariffs after validation: {len(metadata_df)}")
 
     # save reject_tariffs list in data/validated folder with suffix
     pd.DataFrame({"tariff_id": reject_tariffs, "reason": reject_messages}).to_csv(
